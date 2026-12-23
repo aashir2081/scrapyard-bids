@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrapyard Bids | Team Rustline</title>
+<style>
+:root{--bg:#1b2124;--panel:#252d31;--line:#3b474c;--ink:#f1ede4;--dim:#a9b4b6;--rust:#d9622b;--gold:#e8b23a;--blue:#69b1ea;--ok:#8ecf8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2{font-family:Impact,"Arial Narrow Bold","Arial Narrow",sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.1;margin:0}
+h1{font-size:34px}h2{font-size:24px;margin-bottom:12px}
+p{margin:0 0 12px}a{color:var(--gold)}.dim{color:var(--dim)}.num{font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-top:20px;padding-bottom:20px}
+header .grow{flex:1;min-width:200px}
+section{border-top:1px solid var(--line);padding:24px 0}
+button{font:inherit;font-weight:600;color:#1b1207;background:var(--gold);border:0;border-radius:4px;padding:9px 16px;cursor:pointer;min-height:42px}
+button.alt{background:transparent;color:var(--ink);border:1px solid #6b797f}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input{font:inherit;color:var(--ink);background:#151a1c;border:1px solid #6b797f;border-radius:4px;padding:8px 10px;min-height:42px;width:130px;min-width:0}
+#auction{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;border-top:0;padding-top:4px}
+#box svg{width:100%;height:auto;display:block}
+.timer{font:52px/1 Impact,"Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:14px 0}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.item{background:var(--panel);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.item img{width:100%;aspect-ratio:1;border-radius:4px;background:#151a1c}.item .row input{flex:1}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{color:var(--dim);font-weight:400}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:#0f1314;border-left:5px solid var(--gold);padding:12px 16px;box-shadow:0 6px 24px #0009;overflow-wrap:anywhere}
+#msg.bad{border-color:#ff7a5c}#msg.good{border-color:var(--ok)}
+[hidden]{display:none!important}
+@media(max-width:760px){#auction{grid-template-columns:minmax(0,1fr);gap:16px}h1{font-size:28px}.timer{font-size:42px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="grow"><h1>Scrapyard Bids</h1><span class="dim">Read the clue, bid your SCRAP, open the box.</span></div>
+  <span id="balance" class="num"></span>
+  <button id="job" class="alt" hidden>Do daily job (+100 SCRAP)</button>
+  <button id="connect">Connect wallet</button>
+</header>
+<main>
+  <section id="setup" hidden>
+    <h2>The game contract is not deployed yet</h2>
+    <p>Captain: connect MetaMask on Sepolia, then deploy. One transaction creates the game, the SCRAP token and the item collection. Keep about 0.02 SepoliaETH or more in the wallet for gas.</p>
+    <button id="deploy">Deploy the game to Sepolia</button>
+  </section>
+  <div id="play" hidden>
+    <section id="auction">
+      <div id="box"></div>
+      <div>
+        <h2 id="lotTitle">Loading the yard</h2>
+        <div class="timer num" id="timer" role="timer"></div>
+        <dl id="lotInfo"></dl>
+        <form class="row" id="bidForm" hidden><label for="bid">Your bid</label><input id="bid" type="number" step="any" min="0"><button id="bidBtn">Place bid</button></form>
+        <button id="start" hidden>Bring in the next container</button>
+      </div>
+    </section>
+    <section id="winsSec" hidden><h2>Containers you won</h2><div id="wins" class="grid"></div></section>
+    <section><h2>Your items</h2><div id="mine" class="grid"></div></section>
+    <section><h2>Player market</h2><p class="dim">5% of every sale is burned.</p><div id="market" class="grid"></div></section>
+    <section><h2>Published drop odds</h2><p class="dim">Read live from the contract, so nobody can quietly change them.</p><div style="overflow-x:auto"><table id="odds"></table></div></section>
+  </div>
+  <section id="submission">
+    <h2>Submission details</h2>
+    <p class="dim">Fills in as you deploy, open a container and send an item to a teammate from this browser.</p>
+    <table id="details"></table>
+    <div class="row" style="margin-top:14px"><button id="copy" class="alt">Copy all details</button><button id="dl" class="alt">Download config.js</button></div>
+  </section>
+</main>
+<footer class="dim" style="padding-bottom:90px"><p>Team Rustline: Aashir Ahmed Khan, Adil Mansoor, Muhammad Fasih Awan. Runs on the Sepolia test network. SCRAP and items have no money value.</p></footer>
+<div id="msg" role="status" aria-live="polite" hidden></div>
+
+<script src="ethers.umd.min.js"></script>
+<script src="contract-data.js"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+const CHAIN_ID=11155111,CHAIN_HEX="0xaa36a7",EXPLORER="https://sepolia.etherscan.io";
+const RPC="https://ethereum-sepolia-rpc.publicnode.com";
+const TYPES=["Rusty Crate","Cargo Box","Sealed Vault"],COLOURS=["#a5532c","#3d7286","#6a6f78"];
+const LABELS=["FRAGILE","MACHINE PARTS","ESTATE SALE","RETURN TO SENDER","LAB SURPLUS","NO LABEL","MUSEUM STORE","KEEP DRY"];
+const $=id=>document.getElementById(id),fmt=v=>Number(ethers.formatEther(v)).toLocaleString("en",{maximumFractionDigits:2});
+const short=a=>a.slice(0,6)+"..."+a.slice(-4),same=(a,b)=>!!a&&!!b&&a.toLowerCase()===b.toLowerCase();
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function say(t,k=""){$("msg").textContent=t;$("msg").className=k;$("msg").hidden=false;clearTimeout(say.t);if(k)say.t=setTimeout(()=>$("msg").hidden=true,9000)}
+
+// ---- saved values (config.js first, then this browser)
+const KEYS=["GAME_ADDRESS","DEPLOY_TX","MINT_TX","MINT_TOKEN_ID","TRANSFER_TX","WALLET","GITHUB_REPO"];
+let data={};
+try{data=JSON.parse(localStorage.getItem("scrapyard")||"{}")}catch{}
+if(GAME_CONFIG.GAME_ADDRESS&&!same(GAME_CONFIG.GAME_ADDRESS,data.GAME_ADDRESS))data={};
+for(const k of KEYS)data[k]=GAME_CONFIG[k]||data[k]||"";
+function save(o){Object.assign(data,o);try{localStorage.setItem("scrapyard",JSON.stringify(data))}catch{}drawDetails()}
+
+let reader,signer=null,me=null,game,scrap,items,offset=0,lot=null,lotId=0n,busy=false,tokenAddr="",nftAddr="",uriCache={};
+
+function drawDetails(){
+  const link=(kind,v)=>v?el("a",{href:EXPLORER+"/"+kind+"/"+v,target:"_blank",rel:"noopener",textContent:v}):"Not yet";
+  const live=location.protocol==="https:"?location.origin+location.pathname:"Not hosted yet";
+  const repoIn=data.GITHUB_REPO?data.GITHUB_REPO:"Add it in config.js";
+  const rows=[["Live game URL",live],["Blockchain network","Ethereum Sepolia testnet (chain ID 11155111)"],
+   ["Smart contract address",link("address",data.GAME_ADDRESS)],["Token contract",link("address",tokenAddr)],["NFT contract",link("address",nftAddr)],
+   ["Deployment transaction hash",link("tx",data.DEPLOY_TX)],["Token name and symbol","Scrap (SCRAP)"],["NFT token ID",data.MINT_TOKEN_ID||"Not yet"],
+   ["Minting transaction hash",link("tx",data.MINT_TX)],["Transfer transaction hash",link("tx",data.TRANSFER_TX)],["Public wallet address",link("address",data.WALLET)],["GitHub repository",repoIn]];
+  $("details").replaceChildren(...rows.map(([a,b])=>el("tr",{},el("th",{textContent:a,scope:"row"}),el("td",{},b))));
+}
+$("copy").onclick=async()=>{const t=[...$("details").rows].map(r=>r.cells[0].textContent+": "+r.cells[1].textContent).join("\n");
+  try{await navigator.clipboard.writeText(t);say("Copied.","good")}catch{say("Copy was blocked. Select the table text instead.","bad")}};
+$("dl").onclick=()=>{const o={};for(const k of KEYS)o[k]=data[k]||"";
+  const a=el("a",{href:URL.createObjectURL(new Blob(["window.GAME_CONFIG = "+JSON.stringify(o,null,2)+";\n"],{type:"text/javascript"})),download:"config.js"});a.click()};
+
+// ---- wallet
+async function connect(){
+  if(!window.ethereum)return say("MetaMask was not found. Install it, then reload this page.","bad");
+  await window.ethereum.request({method:"eth_requestAccounts"});
+  if(BigInt(await window.ethereum.request({method:"eth_chainId"}))!==BigInt(CHAIN_ID))
+    await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN_HEX}]});
+  reader=new ethers.BrowserProvider(window.ethereum);signer=await reader.getSigner();me=signer.address;
+  $("connect").textContent=short(me);
+  if(!data.WALLET)save({WALLET:me});
+  if(data.GAME_ADDRESS)await openGame();
+}
+$("connect").onclick=()=>guard(connect);
+if(window.ethereum?.on){window.ethereum.on("accountsChanged",()=>location.reload());window.ethereum.on("chainChanged",()=>location.reload())}
+
+function reason(e){
+  if(e.code==="ACTION_REJECTED"||e.code===4001||e.info?.error?.code===4001)return "You cancelled it in the wallet.";
+  const t=e.reason||e.revert?.args?.[0]||e.shortMessage||e.message||String(e);
+  if(/ERC20InsufficientBalance/.test(e.revert?.name||t)||/0xe450d38c/.test(JSON.stringify(e.data||"")+(e.message||"")))return "You do not have enough SCRAP. Do the daily job or sell an item.";
+  if(/insufficient funds/i.test(t+(e.message||"")))return "Not enough SepoliaETH for gas. Claim some from a faucet.";
+  return t}
+async function need(v){if(!signer)await connect();if(me&&await scrap.balanceOf(me)<v)throw Error("You do not have enough SCRAP. Do the daily job or sell an item.")}
+async function guard(f){if(busy)return say("Still finishing the last step. Check your wallet for a request.");busy=true;try{await f()}catch(e){console.error(e);say(reason(e),"bad")}finally{busy=false}}
+// Random drops change the gas a little between estimate and execution, so add 30%.
+async function send(contract,fn,args,doing,done){
+  if(!signer)await connect();
+  if(!signer)return null;
+  const c=contract.connect(signer);say("Confirm in your wallet: "+doing);
+  const gas=await c[fn].estimateGas(...args);
+  const tx=await c[fn](...args,{gasLimit:gas*13n/10n+20000n});
+  say("Waiting for the network: "+doing);const r=await tx.wait();
+  const m=typeof done==="function"?done(r):done;await refresh(true);say(m,"good");return r}
+
+// ---- deploy
+$("deploy").onclick=()=>guard(async()=>{
+  if(!signer)await connect();if(!signer)return;
+  const f=new ethers.ContractFactory(CONTRACTS.ScrapyardBids.abi,CONTRACTS.ScrapyardBids.bytecode,signer);
+  say("Confirm the deployment in your wallet.");const c=await f.deploy(),tx=c.deploymentTransaction();
+  say("Deploying. This can take a minute. Transaction "+tx.hash);
+  const r=await tx.wait();
+  save({GAME_ADDRESS:r.contractAddress,DEPLOY_TX:tx.hash,WALLET:me,MINT_TX:"",MINT_TOKEN_ID:"",TRANSFER_TX:""});
+  await openGame();say("Deployed. Now download config.js below and add it to your repository.","good")});
+
+// ---- reading the chain
+async function openGame(){
+  if(!reader)reader=new ethers.JsonRpcProvider(RPC,CHAIN_ID,{staticNetwork:true});
+  const C=CONTRACTS;game=new ethers.Contract(data.GAME_ADDRESS,C.ScrapyardBids.abi,reader);
+  [tokenAddr,nftAddr]=await Promise.all([game.scrap(),game.items()]);
+  scrap=new ethers.Contract(tokenAddr,C.ScrapToken.abi,reader);items=new ethers.Contract(nftAddr,C.RustlineItems.abi,reader);
+  $("setup").hidden=true;$("play").hidden=false;drawDetails();
+  const odds=await Promise.all([0,1,2].map(t=>game.dropOdds(t)));
+  $("odds").replaceChildren(el("tr",{},...["Container","Common","Rare","Legendary"].map(t=>el("th",{textContent:t}))),
+    ...odds.map((o,i)=>el("tr",{},el("td",{textContent:TYPES[i]}),...[...o].map(x=>el("td",{textContent:x+"%"})))));
+  await refresh(true)}
+
+let ticks=0,working=false;
+async function refresh(full){
+  if(!game||working)return;working=true;
+  try{
+    const block=await reader.getBlock("latest");offset=block.timestamp-Date.now()/1000;
+    lotId=await game.lotCount();lot=lotId?await game.lots(lotId):null;
+    const min=lotId?await game.minimumBid(lotId):0n;drawLot(min);
+    if(me){const [b,last]=await Promise.all([scrap.balanceOf(me),game.lastJobAt(me)]);
+      $("balance").textContent=fmt(b)+" SCRAP";$("job").hidden=false;
+      const wait=last?Number(last)+86400-block.timestamp:0;$("job").disabled=wait>0;
+      $("job").textContent=wait>0?"Next job in "+Math.ceil(wait/3600)+" h":"Do daily job (+100 SCRAP)"}
+    if(full)await Promise.all([drawWins(),drawItems()]);
+  }finally{working=false}}
+setInterval(()=>{if(game&&!busy&&!document.hidden)refresh(++ticks%5===0).catch(e=>console.warn(e))},6000);
+
+const now=()=>Date.now()/1000+offset,running=()=>!!lot&&now()<Number(lot.endsAt);
+const inside=w=>1+Math.floor((Number(w)-20)/27);
+function art(type,label){
+  const c=COLOURS[type];let ribs="";for(let i=0;i<13;i++)ribs+=`<rect x="${52+i*38}" y="92" width="14" height="216" fill="#0002"/>`;
+  return `<svg viewBox="0 0 580 380" role="img" aria-label="${TYPES[type]} with the label ${label}"><path d="M290 0V48M290 48 60 78M290 48 520 78" stroke="#8d989c" stroke-width="4" fill="none"/>
+  <rect x="34" y="78" width="512" height="244" fill="${c}"/>${ribs}<path d="M34 78h512v14H34zM34 308h512v14H34z" fill="#0004"/>
+  <path d="M34 78h16v244H34zM530 78h16v244h-16z" fill="#0004"/><rect x="130" y="150" width="320" height="96" fill="#efe6d2"/><rect x="138" y="158" width="304" height="80" fill="none" stroke="#2b2b2b" stroke-width="3"/>
+  <text x="290" y="211" text-anchor="middle" font-family="Impact,Arial Narrow,sans-serif" font-size="${label.length>13?30:36}" fill="#2b2b2b">${label}</text>
+  <circle cx="290" cy="284" r="17" fill="#0005"/><rect x="281" y="281" width="18" height="20" fill="#e8b23a"/><path d="M40 344h500" stroke="#0007" stroke-width="14" stroke-linecap="round"/></svg>`}
+let drawn="";
+function drawLot(min){
+  const on=running();$("bidForm").hidden=!on;$("start").hidden=on;
+  const key=lot?lot.containerType+"-"+lot.label:"none";
+  if(key!==drawn){drawn=key;$("box").innerHTML=lot?art(Number(lot.containerType),LABELS[Number(lot.label)]):art(0,"NO LABEL")}
+  if(!lot){$("lotTitle").textContent="The yard is empty";$("timer").textContent="";$("lotInfo").replaceChildren();return}
+  $("lotTitle").textContent="Container "+lotId+": "+TYPES[Number(lot.containerType)];
+  const lead=lot.topBid?fmt(lot.topBid)+" SCRAP by "+(same(lot.topBidder,me)?"you":short(lot.topBidder)):"No bids";
+  const n=inside(lot.weight),rows=[["Label",LABELS[Number(lot.label)]],["Weight",lot.weight+" kg, holds "+n+(n>1?" items":" item")],[on?"Top bid":"Sold for",lead]];
+  if(on)rows.push(["Next bid","at least "+fmt(min)+" SCRAP"]);
+  $("lotInfo").replaceChildren(...rows.flatMap(([a,b])=>[el("dt",{textContent:a}),el("dd",{textContent:b,className:"num"})]));
+  const v=Number(ethers.formatEther(min));if(document.activeElement!==$("bid")&&!(Number($("bid").value)>=v))$("bid").value=Math.ceil(v*100)/100;
+  $("bidBtn").disabled=same(lot.topBidder,me);$("bidBtn").textContent=same(lot.topBidder,me)?"You lead":"Place bid"}
+setInterval(()=>{if(!lot)return;const s=Math.max(0,Math.ceil(Number(lot.endsAt)-now()));
+  const was=$("timer").textContent;$("timer").textContent=s?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"Sold";
+  if(!lot.topBid&&!s)$("timer").textContent="No sale";
+  if(was.includes(":")&&!s)refresh(true).catch(()=>{})},500);
+
+async function drawWins(){
+  if(!me)return;const ids=[];for(let i=lotId;i>0n&&i>lotId-15n;i--)ids.push(i);
+  const all=await Promise.all(ids.map(i=>game.lots(i))),t=now();
+  const w=ids.map((id,i)=>({id,l:all[i]})).filter(x=>same(x.l.topBidder,me)&&!x.l.opened&&Number(x.l.endsAt)<=t);
+  $("winsSec").hidden=!w.length;
+  $("wins").replaceChildren(...w.map(({id,l})=>{const b=el("button",{textContent:"Open it (5 SCRAP)"});
+    b.onclick=()=>guard(async()=>{await need(await game.OPENING_FEE());return send(game,"openContainer",[id],"open container "+id,r=>{
+      const got=r.logs.filter(x=>same(x.address,nftAddr)).map(x=>items.interface.parseLog(x)).filter(x=>x?.name==="Transfer");
+      if(got.length&&!data.MINT_TX)save({MINT_TX:r.hash,MINT_TOKEN_ID:String(got[0].args.tokenId)});
+      return "You found "+got.length+(got.length>1?" items.":" item.")})});
+    return el("div",{className:"item"},el("strong",{textContent:"Container "+id+": "+TYPES[Number(l.containerType)]}),el("span",{textContent:LABELS[Number(l.label)]+", "+l.weight+" kg"}),b)}))}
+
+async function meta(id){return uriCache[id]??=JSON.parse(atob((await items.tokenURI(id)).split(",")[1]))}
+async function drawItems(){
+  const typing=document.activeElement;if(typing?.closest?.("#mine")&&typing.tagName==="INPUT")return;
+  const next=await items.nextItemId(),ids=[];for(let i=next-1n;i>0n&&i>next-120n;i--)ids.push(i);
+  const owners=await Promise.all(ids.map(i=>items.ownerOf(i).catch(()=>null)));
+  const mine=ids.filter((_,i)=>same(owners[i],me)),sale=ids.filter((_,i)=>same(owners[i],data.GAME_ADDRESS));
+  const card=async id=>{const m=await meta(id);return el("div",{className:"item"},el("img",{src:m.image,alt:m.name+", "+m.attributes[1].value}),el("strong",{textContent:m.name}))};
+  const mc=await Promise.all(mine.map(async id=>{const c=await card(id),rarity=(await items.items(id)).rarity,worth=await game.shopPrice(rarity);
+    const sell=el("button",{className:"alt",textContent:"Sell to shop for "+fmt(worth)});
+    sell.onclick=()=>guard(()=>send(game,"sellToShop",[id],"sell item "+id,"Sold for "+fmt(worth)+" SCRAP."));
+    const price=el("input",{type:"number",min:"0",step:"any",placeholder:"Price"});price.setAttribute("aria-label","Market price in SCRAP");
+    const list=el("button",{className:"alt",textContent:"List"});
+    list.onclick=()=>guard(()=>{if(!(Number(price.value)>0))throw Error("Enter a price first.");return send(game,"listItem",[id,ethers.parseEther(price.value)],"list item "+id,"Listed on the market.")});
+    const to=el("input",{placeholder:"0x address"});to.setAttribute("aria-label","Teammate wallet address");
+    const give=el("button",{className:"alt",textContent:"Send"});
+    give.onclick=()=>guard(async()=>{const a=to.value.trim();if(!ethers.isAddress(a))throw Error("That is not a valid wallet address.");
+      if(same(a,data.GAME_ADDRESS)||same(a,nftAddr)||same(a,tokenAddr))throw Error("That is a game contract. The item would be lost.");
+      const r=await send(items,"transferFrom",[me,a,id],"send item "+id+" to "+short(a),"Item sent.");if(r&&!data.TRANSFER_TX)save({TRANSFER_TX:r.hash})});
+    c.append(sell,el("div",{className:"row"},price,list),el("div",{className:"row"},to,give));return c}));
+  $("mine").replaceChildren(...(mc.length?mc:[el("p",{className:"dim",textContent:me?"Nothing yet. Win a container to get your first items.":"Connect your wallet to see your items."})]));
+  const sc=(await Promise.all(sale.map(async id=>{const l=await game.listings(id);if(l.seller===ethers.ZeroAddress)return null;const c=await card(id),own=same(l.seller,me);
+    const b=el("button",{textContent:own?"Take it back":"Buy for "+fmt(l.price)+" SCRAP",className:own?"alt":""});
+    b.onclick=()=>guard(async()=>{if(own)return send(game,"cancelListing",[id],"cancel the listing","Listing cancelled.");await need(l.price);return send(game,"buyItem",[id,l.price],"buy item "+id,"It is yours.")});
+    c.append(el("span",{textContent:fmt(l.price)+" SCRAP from "+(own?"you":short(l.seller))}),b);return c}))).filter(Boolean);
+  $("market").replaceChildren(...(sc.length?sc:[el("p",{className:"dim",textContent:"Nobody is selling right now."})]))}
+
+$("job").onclick=()=>guard(()=>send(game,"doDailyJob",[],"daily job","You earned 100 SCRAP."));
+$("start").onclick=()=>guard(()=>send(game,"startAuction",[],"start an auction","A new container is up. Bidding is open for 5 minutes."));
+$("bidForm").onsubmit=e=>{e.preventDefault();guard(async()=>{const v=ethers.parseEther($("bid").value||"0");await need(v);return send(game,"placeBid",[lotId,v],"bid "+fmt(v)+" SCRAP","You are the top bidder.")})};
+
+drawDetails();
+if(data.GAME_ADDRESS)openGame().catch(e=>{console.error(e);say("Could not reach Sepolia. Connect your wallet to load the game through MetaMask.","bad")});
+else $("setup").hidden=false;
+</script>
+</body>
+</html>
