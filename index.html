@@ -5,73 +5,103 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scrapyard Bids | Team Rustline</title>
 <style>
-:root{--bg:#1b2124;--panel:#252d31;--line:#3b474c;--ink:#f1ede4;--dim:#a9b4b6;--rust:#d9622b;--gold:#e8b23a;--blue:#69b1ea;--ok:#8ecf8a}
+:root{--panel:#20272bf2;--well:#14191b;--line:#435057;--ink:#f6f0e3;--dim:#b7c1c2;--gold:#f0b52e;--goldlow:#9a6a0c;--rust:#c9582a;--blue:#5fb2f2;--ok:#8fd48a;--cut:Impact,"Arial Narrow Bold","Arial Narrow",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
-h1,h2{font-family:Impact,"Arial Narrow Bold","Arial Narrow",sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.1;margin:0}
-h1{font-size:34px}h2{font-size:24px;margin-bottom:12px}
+html,body{height:100%;margin:0}
+body{background:#1b2124;color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:var(--cut);font-weight:400;letter-spacing:.02em;line-height:1.1;margin:0}
+h2{font-size:28px}h3{font-size:20px;margin:22px 0 8px}
 p{margin:0 0 12px}a{color:var(--gold)}.dim{color:var(--dim)}.num{font-variant-numeric:tabular-nums}
-header,main,footer{max-width:1080px;margin:0 auto;padding:0 20px}
-header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-top:20px;padding-bottom:20px}
-header .grow{flex:1;min-width:200px}
-section{border-top:1px solid var(--line);padding:24px 0}
-button{font:inherit;font-weight:600;color:#1b1207;background:var(--gold);border:0;border-radius:4px;padding:9px 16px;cursor:pointer;min-height:42px}
-button.alt{background:transparent;color:var(--ink);border:1px solid #6b797f}
-button:disabled{opacity:.45;cursor:not-allowed}
+#stage{position:fixed;inset:0;background:linear-gradient(#1f3a4d,#c98d5c 55%,#5c4636)}#stage canvas{width:100%;height:100%;display:block}
+#top{position:fixed;left:24px;top:18px;right:448px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;pointer-events:none}#top>*{pointer-events:auto}
+h1{font-size:40px;text-shadow:0 3px 0 #0008;margin-right:auto}
+.chip{background:var(--panel);border-radius:5px;padding:8px 14px;min-height:44px;display:flex;align-items:center;font-weight:700}
+button{font:inherit;font-weight:700;color:#201503;background:var(--gold);border:0;border-radius:5px;padding:9px 16px;cursor:pointer;min-height:44px;box-shadow:0 4px 0 var(--goldlow);transition:transform .08s,box-shadow .08s}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--goldlow)}
+button.alt{background:#3a464c;color:var(--ink);box-shadow:0 4px 0 #1a2023}button.alt:active{box-shadow:0 1px 0 #1a2023}
+button:disabled{opacity:.5;cursor:not-allowed;filter:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-input{font:inherit;color:var(--ink);background:#151a1c;border:1px solid #6b797f;border-radius:4px;padding:8px 10px;min-height:42px;width:130px;min-width:0}
-#auction{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;border-top:0;padding-top:4px}
-#box svg{width:100%;height:auto;display:block}
-.timer{font:52px/1 Impact,"Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:14px 0}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.item{background:var(--panel);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.item img{width:100%;aspect-ratio:1;border-radius:4px;background:#151a1c}.item .row input{flex:1}
-table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{color:var(--dim);font-weight:400}
-#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:#0f1314;border-left:5px solid var(--gold);padding:12px 16px;box-shadow:0 6px 24px #0009;overflow-wrap:anywhere}
+input{font:inherit;color:var(--ink);background:var(--well);border:1px solid #7a898f;border-radius:5px;padding:8px 10px;min-height:44px;width:120px;min-width:0}
+#panel{position:fixed;right:24px;top:18px;bottom:18px;width:400px;background:var(--panel);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px #0008}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--well);flex:none}
+nav button{background:none;color:var(--dim);box-shadow:none;border-radius:0;font-weight:600;padding:12px 4px;border-bottom:4px solid transparent}nav button:active{transform:none;box-shadow:none}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}nav button:focus-visible{outline-offset:-4px}
+.tab{overflow-y:auto;padding:20px 20px 28px;flex:1;scrollbar-color:#5b6a70 transparent}
+#clock{background:var(--well);border-radius:6px;margin:14px 0;padding:10px 16px 12px;position:relative;overflow:hidden}
+#timer{font:60px/1.05 var(--cut);font-variant-numeric:tabular-nums;color:#ff8a4a}#timer.last{color:#ff5a45}
+#bar{height:10px;border-radius:2px;background:#333e43;overflow:hidden;margin-top:6px}#bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(120deg,#f0b52e 0 12px,#1b1b1b 12px 24px)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;margin:14px 0}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#hint{border-left:4px solid var(--gold);padding:4px 0 4px 12px;margin:18px 0 0}
+#bidForm label{width:100%;color:var(--dim)}#bidForm input{flex:1}#quick{display:flex;gap:8px;width:100%}#quick button{flex:1;padding:6px}
+.grid{display:grid;gap:14px}
+.item{background:#2c363b;border-radius:6px;padding:12px;display:grid;gap:10px;border-left:6px solid #a9b4b6}
+.item.r1{border-color:#4fa8f0}.item.r2{border-color:#ffbf33}.item.on{outline:3px solid var(--gold)}
+.item .head{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center}.item img{width:112px;height:84px;object-fit:cover;border-radius:4px;display:block}
+.item strong{display:block;font:20px/1.15 var(--cut);letter-spacing:.02em}.item .row{flex-wrap:nowrap}.item .row input{flex:1}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{color:var(--dim);font-weight:400}
+#details th{width:38%}
+#reveal{position:fixed;left:24px;right:448px;bottom:104px;text-align:center;text-shadow:0 2px 6px #000}
+#reveal ul{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center}#reveal li{font:26px/1.15 var(--cut)}#reveal li span{display:block;font:600 15px "Segoe UI",system-ui,sans-serif}
+.c0{color:#dfe5e6}.c1{color:#8accff}.c2{color:#ffd05e}
+#msg{position:fixed;left:24px;bottom:24px;width:min(520px,calc(100% - 496px));background:#0f1314;border-left:6px solid var(--gold);border-radius:4px;padding:13px 16px;box-shadow:0 6px 24px #0009;overflow-wrap:anywhere;z-index:5}
 #msg.bad{border-color:#ff7a5c}#msg.good{border-color:var(--ok)}
 [hidden]{display:none!important}
-@media(max-width:760px){#auction{grid-template-columns:minmax(0,1fr);gap:16px}h1{font-size:28px}.timer{font-size:42px}}
+@media(max-width:1400px){#connect{order:1}#top h1{order:0}#balance,#job,#sound{order:2}#balance{margin-left:0}}
+@media(max-width:860px){
+ #stage{bottom:auto;height:46vh;height:46dvh}#panel{left:0;right:0;bottom:0;top:46vh;top:46dvh;width:auto;border-radius:0}
+ #top{left:12px;right:12px;top:10px;gap:8px}h1{font-size:26px}.chip,#top button{min-height:44px;padding:6px 10px;font-size:14px}
+ #reveal{left:12px;right:12px;bottom:auto;top:calc(46dvh - 142px)}#reveal ul{gap:4px 14px;margin-bottom:8px}#reveal li{font-size:16px}#reveal li span{font-size:12px}
+ #msg{left:12px;width:calc(100% - 24px);bottom:12px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
 </style>
 </head>
 <body>
-<header>
-  <div class="grow"><h1>Scrapyard Bids</h1><span class="dim">Read the clue, bid your SCRAP, open the box.</span></div>
-  <span id="balance" class="num"></span>
-  <button id="job" class="alt" hidden>Do daily job (+100 SCRAP)</button>
+<div id="stage" aria-hidden="true"></div>
+<header id="top">
+  <h1>Scrapyard Bids</h1>
+  <span id="balance" class="chip num" hidden></span>
+  <button id="job" class="alt" hidden>Daily job: +100 SCRAP</button>
+  <button id="sound" class="alt" aria-pressed="true">Sound on</button>
   <button id="connect">Connect wallet</button>
 </header>
-<main>
-  <section id="setup" hidden>
-    <h2>The game contract is not deployed yet</h2>
-    <p>Captain: connect MetaMask on Sepolia, then deploy. One transaction creates the game, the SCRAP token and the item collection. Keep about 0.02 SepoliaETH or more in the wallet for gas.</p>
-    <button id="deploy">Deploy the game to Sepolia</button>
+<div id="reveal" hidden><ul id="loot"></ul><button id="keep">Put them in the garage</button></div>
+<main id="panel">
+  <nav role="tablist" aria-label="Game screens">
+    <button role="tab" id="t-yard" aria-controls="yard" aria-selected="true">Auction</button>
+    <button role="tab" id="t-garage" aria-controls="garage" aria-selected="false">Garage</button>
+    <button role="tab" id="t-market" aria-controls="marketTab" aria-selected="false">Market</button>
+    <button role="tab" id="t-info" aria-controls="info" aria-selected="false">Info</button>
+  </nav>
+  <section class="tab" id="yard" role="tabpanel" aria-labelledby="t-yard">
+    <div id="setup" hidden>
+      <h2>The yard is not open yet</h2>
+      <p style="margin-top:12px">Captain: connect MetaMask on Sepolia, then deploy. One transaction creates the game, the SCRAP token and the item collection. Keep at least 0.02 SepoliaETH in the wallet for gas.</p>
+      <button id="deploy">Deploy the game to Sepolia</button>
+    </div>
+    <div id="play" hidden>
+      <h2 id="lotTitle">Loading the yard</h2>
+      <div id="clock"><div id="timer" role="timer"></div><div id="bar"><i></i></div></div>
+      <dl id="lotInfo"></dl>
+      <form class="row" id="bidForm" hidden><label for="bid">Your bid in SCRAP</label><input id="bid" type="number" step="any" min="0"><button id="bidBtn">Place bid</button>
+        <div id="quick"><button type="button" class="alt" data-add="0">Lowest</button><button type="button" class="alt" data-add="5">+5</button><button type="button" class="alt" data-add="20">+20</button></div></form>
+      <button id="start" hidden>Bring in the next container</button>
+      <p id="hint" role="note"></p>
+      <div id="winsSec" hidden><h3>Containers you won</h3><div id="wins" class="grid"></div></div>
+    </div>
   </section>
-  <div id="play" hidden>
-    <section id="auction">
-      <div id="box"></div>
-      <div>
-        <h2 id="lotTitle">Loading the yard</h2>
-        <div class="timer num" id="timer" role="timer"></div>
-        <dl id="lotInfo"></dl>
-        <form class="row" id="bidForm" hidden><label for="bid">Your bid</label><input id="bid" type="number" step="any" min="0"><button id="bidBtn">Place bid</button></form>
-        <button id="start" hidden>Bring in the next container</button>
-      </div>
-    </section>
-    <section id="winsSec" hidden><h2>Containers you won</h2><div id="wins" class="grid"></div></section>
-    <section><h2>Your items</h2><div id="mine" class="grid"></div></section>
-    <section><h2>Player market</h2><p class="dim">5% of every sale is burned.</p><div id="market" class="grid"></div></section>
-    <section><h2>Published drop odds</h2><p class="dim">Read live from the contract, so nobody can quietly change them.</p><div style="overflow-x:auto"><table id="odds"></table></div></section>
-  </div>
-  <section id="submission">
-    <h2>Submission details</h2>
-    <p class="dim">Fills in as you deploy, open a container and send an item to a teammate from this browser.</p>
+  <section class="tab" id="garage" role="tabpanel" aria-labelledby="t-garage" hidden><h2>Your garage</h2><p class="dim">Click an item on the shelf to find it here.</p><div id="mine" class="grid"></div></section>
+  <section class="tab" id="marketTab" role="tabpanel" aria-labelledby="t-market" hidden><h2>Player market</h2><p class="dim">The seller gets 95%. The other 5% is burned.</p><div id="market" class="grid"></div></section>
+  <section class="tab" id="info" role="tabpanel" aria-labelledby="t-info" hidden>
+    <h2>How to play</h2>
+    <p style="margin-top:10px">Do the daily job to earn SCRAP. Read the clue on the container: the type sets the odds, and the weight tells you how many items are inside. The highest bid after 5 minutes wins. Open your container, then keep, sell or send what you find.</p>
+    <h3>Published drop odds</h3><p class="dim">Read live from the contract, so nobody can change them.</p><table id="odds"></table>
+    <h3>Submission details</h3><p class="dim">Fills in as you deploy, open a container and send an item from this browser.</p>
     <table id="details"></table>
-    <div class="row" style="margin-top:14px"><button id="copy" class="alt">Copy all details</button><button id="dl" class="alt">Download config.js</button></div>
+    <div class="row" style="margin:16px 0"><button id="copy" class="alt">Copy all details</button><button id="dl" class="alt">Download config.js</button></div>
+    <p class="dim">Team Rustline: Aashir Ahmed Khan, Adil Mansoor, Muhammad Fasih Awan. Runs on the Sepolia test network. SCRAP and items have no money value.</p>
   </section>
 </main>
-<footer class="dim" style="padding-bottom:90px"><p>Team Rustline: Aashir Ahmed Khan, Adil Mansoor, Muhammad Fasih Awan. Runs on the Sepolia test network. SCRAP and items have no money value.</p></footer>
 <div id="msg" role="status" aria-live="polite" hidden></div>
 
 <script src="ethers.umd.min.js"></script>
@@ -94,6 +124,7 @@ let data={};
 try{data=JSON.parse(localStorage.getItem("scrapyard")||"{}")}catch{}
 if(GAME_CONFIG.GAME_ADDRESS&&!same(GAME_CONFIG.GAME_ADDRESS,data.GAME_ADDRESS))data={};
 for(const k of KEYS)data[k]=GAME_CONFIG[k]||data[k]||"";
+data.GITHUB_REPO||="https://github.com/aashir2081/scrapyard-bids";
 function save(o){Object.assign(data,o);try{localStorage.setItem("scrapyard",JSON.stringify(data))}catch{}drawDetails()}
 
 let reader,signer=null,me=null,game,scrap,items,offset=0,lot=null,lotId=0n,busy=false,tokenAddr="",nftAddr="",uriCache={};
@@ -113,13 +144,38 @@ $("copy").onclick=async()=>{const t=[...$("details").rows].map(r=>r.cells[0].tex
 $("dl").onclick=()=>{const o={};for(const k of KEYS)o[k]=data[k]||"";
   const a=el("a",{href:URL.createObjectURL(new Blob(["window.GAME_CONFIG = "+JSON.stringify(o,null,2)+";\n"],{type:"text/javascript"})),download:"config.js"});a.click()};
 
+// ---- 3D stage, screens and sound
+let stage=null,opened=null,mineList=[],saleList=[];
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+import("./scene.js").then(m=>{stage=m.create($("stage"),{reduced,onPick:focusItem});stage.setItems(mineList,saleList);stage.setView(tab==="garage"||tab==="market"?tab:"yard");syncStage();if(items)drawItems().catch(()=>{})})
+  .catch(e=>{console.warn("3D view is off:",e);drawn=""});
+let tab="yard";
+const TABS={yard:"yard",garage:"garage",market:"marketTab",info:"info"};
+function openTab(t){tab=t;for(const k in TABS){$(TABS[k]).hidden=k!==t;const b=$("t-"+k);b.setAttribute("aria-selected",k===t);b.tabIndex=k===t?0:-1}
+  if(opened&&t!=="yard")closeReveal();stage?.setView(t==="info"?"yard":t)}
+for(const k in TABS)$("t-"+k).onclick=()=>{openTab(k);tone("click")};
+document.querySelector("nav").onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:3}[e.key];if(!d)return;const ks=Object.keys(TABS),n=ks[(ks.indexOf(tab)+d)%4];openTab(n);$("t-"+n).focus()};
+openTab("yard");
+function focusItem(id){tone("click");const c=document.querySelector((tab==="market"?"#market":"#mine")+" [data-id='"+id+"']");if(!c)return;document.querySelectorAll(".item.on").forEach(x=>x.classList.remove("on"));c.classList.add("on");c.scrollIntoView({block:"center",behavior:reduced?"auto":"smooth"})}
+function syncStage(){if(stage&&lot&&!opened)stage.setLot(Number(lot.containerType),LABELS[Number(lot.label)],String(lot.weight),!running(),lotId)}
+function closeReveal(){opened=null;$("reveal").hidden=true;stage?.clearLoot();syncStage()}
+$("keep").onclick=()=>{closeReveal();openTab("garage")};
+let audio=null,muted=false;try{muted=localStorage.getItem("scrapyard-mute")==="1"}catch{}
+function drawSound(){$("sound").textContent=muted?"Sound off":"Sound on";$("sound").setAttribute("aria-pressed",!muted)}drawSound();
+$("sound").onclick=()=>{muted=!muted;try{localStorage.setItem("scrapyard-mute",muted?"1":"0")}catch{}drawSound();tone("click")};
+function tone(kind){if(muted)return;try{audio??=new AudioContext();const t0=audio.currentTime;
+  const note=(f,at,len,type,vol)=>{const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t0+at);g.gain.exponentialRampToValueAtTime(.0001,t0+at+len);o.connect(g).connect(audio.destination);o.start(t0+at);o.stop(t0+at+len)};
+  const P={click:[[320,0,.05,"square",.03]],bid:[[180,0,.12,"square",.1],[120,.02,.2,"triangle",.25],[180,.2,.12,"square",.1],[120,.22,.25,"triangle",.25]],coin:[[988,0,.12,"triangle",.14],[1319,.09,.3,"triangle",.14]],
+    crane:[[70,0,.7,"sawtooth",.07],[93,.1,.7,"sawtooth",.05],[52,.8,.35,"triangle",.3]],open:[[60,0,.9,"sawtooth",.08],[392,.9,.25,"triangle",.14],[523,1.4,.25,"triangle",.14],[784,1.9,.6,"triangle",.16]],bad:[[150,0,.25,"sawtooth",.06]]}[kind];
+  for(const n of P)note(...n)}catch{}}
+
 // ---- wallet
 async function connect(){
   if(!window.ethereum)return say("MetaMask was not found. Install it, then reload this page.","bad");
   await window.ethereum.request({method:"eth_requestAccounts"});
   if(BigInt(await window.ethereum.request({method:"eth_chainId"}))!==BigInt(CHAIN_ID))
     await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN_HEX}]});
-  reader=new ethers.BrowserProvider(window.ethereum);signer=await reader.getSigner();me=signer.address;
+  reader=new ethers.BrowserProvider(window.ethereum);signer=await reader.getSigner();me=signer.address;reader.pollingInterval=1500;
   $("connect").textContent=short(me);
   if(!data.WALLET)save({WALLET:me});
   if(data.GAME_ADDRESS)await openGame();
@@ -134,7 +190,7 @@ function reason(e){
   if(/insufficient funds/i.test(t+(e.message||"")))return "Not enough SepoliaETH for gas. Claim some from a faucet.";
   return t}
 async function need(v){if(!signer)await connect();if(me&&await scrap.balanceOf(me)<v)throw Error("You do not have enough SCRAP. Do the daily job or sell an item.")}
-async function guard(f){if(busy)return say("Still finishing the last step. Check your wallet for a request.");busy=true;try{await f()}catch(e){console.error(e);say(reason(e),"bad")}finally{busy=false}}
+async function guard(f){if(busy)return say("Still finishing the last step. Check your wallet for a request.");busy=true;try{await f()}catch(e){console.error(e);say(reason(e),"bad");tone("bad")}finally{busy=false}}
 // Random drops change the gas a little between estimate and execution, so add 30%.
 async function send(contract,fn,args,doing,done){
   if(!signer)await connect();
@@ -167,7 +223,7 @@ async function openGame(){
     ...odds.map((o,i)=>el("tr",{},el("td",{textContent:TYPES[i]}),...[...o].map(x=>el("td",{textContent:x+"%"})))));
   await refresh(true)}
 
-let ticks=0,working=false;
+let ticks=0,working=false,balance=0n,jobReady=false,winCount=0,mineCount=0;
 async function refresh(full){
   if(!game||working)return;working=true;
   try{
@@ -175,29 +231,21 @@ async function refresh(full){
     lotId=await game.lotCount();lot=lotId?await game.lots(lotId):null;
     const min=lotId?await game.minimumBid(lotId):0n;drawLot(min);
     if(me){const [b,last]=await Promise.all([scrap.balanceOf(me),game.lastJobAt(me)]);
-      $("balance").textContent=fmt(b)+" SCRAP";$("job").hidden=false;
+      $("balance").textContent=fmt(b)+" SCRAP";$("balance").hidden=false;balance=b;jobReady=!last||Number(last)+86400<=block.timestamp;$("job").hidden=false;
       const wait=last?Number(last)+86400-block.timestamp:0;$("job").disabled=wait>0;
-      $("job").textContent=wait>0?"Next job in "+Math.ceil(wait/3600)+" h":"Do daily job (+100 SCRAP)"}
-    if(full)await Promise.all([drawWins(),drawItems()]);
+      $("job").textContent=wait>0?"Next job in "+Math.ceil(wait/3600)+" h":"Daily job: +100 SCRAP"}
+    if(full)await Promise.all([drawWins(),drawItems()]);drawHint();
   }finally{working=false}}
 setInterval(()=>{if(game&&!busy&&!document.hidden)refresh(++ticks%5===0).catch(e=>console.warn(e))},6000);
 
 const now=()=>Date.now()/1000+offset,running=()=>!!lot&&now()<Number(lot.endsAt);
 const inside=w=>1+Math.floor((Number(w)-20)/27);
-function art(type,label){
-  const c=COLOURS[type];let ribs="";for(let i=0;i<13;i++)ribs+=`<rect x="${52+i*38}" y="92" width="14" height="216" fill="#0002"/>`;
-  return `<svg viewBox="0 0 580 380" role="img" aria-label="${TYPES[type]} with the label ${label}"><path d="M290 0V48M290 48 60 78M290 48 520 78" stroke="#8d989c" stroke-width="4" fill="none"/>
-  <rect x="34" y="78" width="512" height="244" fill="${c}"/>${ribs}<path d="M34 78h512v14H34zM34 308h512v14H34z" fill="#0004"/>
-  <path d="M34 78h16v244H34zM530 78h16v244h-16z" fill="#0004"/><rect x="130" y="150" width="320" height="96" fill="#efe6d2"/><rect x="138" y="158" width="304" height="80" fill="none" stroke="#2b2b2b" stroke-width="3"/>
-  <text x="290" y="211" text-anchor="middle" font-family="Impact,Arial Narrow,sans-serif" font-size="${label.length>13?30:36}" fill="#2b2b2b">${label}</text>
-  <circle cx="290" cy="284" r="17" fill="#0005"/><rect x="281" y="281" width="18" height="20" fill="#e8b23a"/><path d="M40 344h500" stroke="#0007" stroke-width="14" stroke-linecap="round"/></svg>`}
 let drawn="";
 function drawLot(min){
   const on=running();$("bidForm").hidden=!on;$("start").hidden=on;
-  const key=lot?lot.containerType+"-"+lot.label:"none";
-  if(key!==drawn){drawn=key;$("box").innerHTML=lot?art(Number(lot.containerType),LABELS[Number(lot.label)]):art(0,"NO LABEL")}
-  if(!lot){$("lotTitle").textContent="The yard is empty";$("timer").textContent="";$("lotInfo").replaceChildren();return}
-  $("lotTitle").textContent="Container "+lotId+": "+TYPES[Number(lot.containerType)];
+  syncStage();
+  if(!lot){$("lotTitle").textContent="The yard is empty";$("clock").hidden=true;$("lotInfo").replaceChildren();return}
+  $("clock").hidden=false;$("lotTitle").textContent="Container "+lotId+": "+TYPES[Number(lot.containerType)];
   const lead=lot.topBid?fmt(lot.topBid)+" SCRAP by "+(same(lot.topBidder,me)?"you":short(lot.topBidder)):"No bids";
   const n=inside(lot.weight),rows=[["Label",LABELS[Number(lot.label)]],["Weight",lot.weight+" kg, holds "+n+(n>1?" items":" item")],[on?"Top bid":"Sold for",lead]];
   if(on)rows.push(["Next bid","at least "+fmt(min)+" SCRAP"]);
@@ -206,31 +254,45 @@ function drawLot(min){
   $("bidBtn").disabled=same(lot.topBidder,me);$("bidBtn").textContent=same(lot.topBidder,me)?"You lead":"Place bid"}
 setInterval(()=>{if(!lot)return;const s=Math.max(0,Math.ceil(Number(lot.endsAt)-now()));
   const was=$("timer").textContent;$("timer").textContent=s?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"Sold";
-  if(!lot.topBid&&!s)$("timer").textContent="No sale";
-  if(was.includes(":")&&!s)refresh(true).catch(()=>{})},500);
+  if(!lot.topBid&&!s)$("timer").textContent="No sale";$("timer").className=s&&s<31?"last":"";$("bar").firstChild.style.width=Math.min(100,s/3)+"%";
+  if(was.includes(":")&&!s){tone("bid");refresh(true).catch(()=>{})}},500);
+
+function drawHint(){
+  const on=running(),lead=lot&&same(lot.topBidder,me);
+  $("hint").textContent=!me?"Connect your wallet to join the auction.":winCount?"You won a container. Open it to see what is inside.":on&&lead?"You have the top bid. Keep it until the clock runs out.":
+    balance<20n*10n**18n&&jobReady?"Do the daily job to earn your first 100 SCRAP.":on?"Is this container worth it? Bid before the clock runs out.":mineCount?"Bring in another container, or check your garage.":"Bring in a container to start a 5 minute auction."}
 
 async function drawWins(){
   if(!me)return;const ids=[];for(let i=lotId;i>0n&&i>lotId-15n;i--)ids.push(i);
   const all=await Promise.all(ids.map(i=>game.lots(i))),t=now();
   const w=ids.map((id,i)=>({id,l:all[i]})).filter(x=>same(x.l.topBidder,me)&&!x.l.opened&&Number(x.l.endsAt)<=t);
-  $("winsSec").hidden=!w.length;
+  $("winsSec").hidden=!w.length;winCount=w.length;
   $("wins").replaceChildren(...w.map(({id,l})=>{const b=el("button",{textContent:"Open it (5 SCRAP)"});
-    b.onclick=()=>guard(async()=>{await need(await game.OPENING_FEE());return send(game,"openContainer",[id],"open container "+id,r=>{
+    b.onclick=()=>guard(async()=>{await need(await game.OPENING_FEE());let won=[];const ok=await send(game,"openContainer",[id],"open container "+id,r=>{
       const got=r.logs.filter(x=>same(x.address,nftAddr)).map(x=>items.interface.parseLog(x)).filter(x=>x?.name==="Transfer");
+      won=got.map(x=>x.args.tokenId);
       if(got.length&&!data.MINT_TX)save({MINT_TX:r.hash,MINT_TOKEN_ID:String(got[0].args.tokenId)});
-      return "You found "+got.length+(got.length>1?" items.":" item.")})});
+      return "You found "+got.length+(got.length>1?" items.":" item.")});if(ok)await showLoot(l,won)});
     return el("div",{className:"item"},el("strong",{textContent:"Container "+id+": "+TYPES[Number(l.containerType)]}),el("span",{textContent:LABELS[Number(l.label)]+", "+l.weight+" kg"}),b)}))}
 
-async function meta(id){return uriCache[id]??=JSON.parse(atob((await items.tokenURI(id)).split(",")[1]))}
+async function showLoot(l,ids){
+  const list=await Promise.all(ids.map(async id=>{const m=await meta(id);return{id:String(id),kind:Number(m.it.kind),rarity:Number(m.it.rarity),name:m.name,type:m.attributes[1].value+" "+m.attributes[0].value}}));
+  openTab("yard");opened=ids;stage?.reveal(Number(l.containerType),LABELS[Number(l.label)],list);tone("open");
+  const show=()=>{if(opened!==ids)return;$("loot").replaceChildren(...list.map(i=>{const e=el("li",{className:"c"+i.rarity,textContent:i.name});e.append(el("span",{textContent:i.type}));return e}));$("reveal").hidden=false};
+  setTimeout(show,stage&&!reduced?1600+list.length*550:0)}
+
+async function meta(id){if(!uriCache[id]){const[u,it]=await Promise.all([items.tokenURI(id),items.items(id)]);uriCache[id]=Object.assign(JSON.parse(atob(u.split(",")[1])),{it})}return uriCache[id]}
 async function drawItems(){
   const typing=document.activeElement;if(typing?.closest?.("#mine")&&typing.tagName==="INPUT")return;
   const next=await items.nextItemId(),ids=[];for(let i=next-1n;i>0n&&i>next-120n;i--)ids.push(i);
   const owners=await Promise.all(ids.map(i=>items.ownerOf(i).catch(()=>null)));
   const mine=ids.filter((_,i)=>same(owners[i],me)),sale=ids.filter((_,i)=>same(owners[i],data.GAME_ADDRESS));
-  const card=async id=>{const m=await meta(id);return el("div",{className:"item"},el("img",{src:m.image,alt:m.name+", "+m.attributes[1].value}),el("strong",{textContent:m.name}))};
-  const mc=await Promise.all(mine.map(async id=>{const c=await card(id),rarity=(await items.items(id)).rarity,worth=await game.shopPrice(rarity);
+  const card=async id=>{const m=await meta(id);const k=Number(m.it.kind),r=Number(m.it.rarity),c=el("div",{className:"item r"+r},el("div",{className:"head"},el("img",{src:stage?stage.thumb(k,r):m.image,alt:""}),el("div",{},el("strong",{textContent:m.name}),el("span",{className:"c"+r,textContent:m.attributes[1].value+" "+m.attributes[0].value}))));
+    c.dataset.id=id;c.onclick=()=>stage?.pick(String(id));return c};
+  const model=async id=>{const m=await meta(id);return{id:String(id),kind:Number(m.it.kind),rarity:Number(m.it.rarity)}};
+  const mc=await Promise.all(mine.map(async id=>{const c=await card(id),rarity=(await meta(id)).it.rarity,worth=await game.shopPrice(rarity);
     const sell=el("button",{className:"alt",textContent:"Sell to shop for "+fmt(worth)});
-    sell.onclick=()=>guard(()=>send(game,"sellToShop",[id],"sell item "+id,"Sold for "+fmt(worth)+" SCRAP."));
+    sell.onclick=()=>guard(()=>send(game,"sellToShop",[id],"sell item "+id,"Sold for "+fmt(worth)+" SCRAP.").then(r=>r&&tone("coin")));
     const price=el("input",{type:"number",min:"0",step:"any",placeholder:"Price"});price.setAttribute("aria-label","Market price in SCRAP");
     const list=el("button",{className:"alt",textContent:"List"});
     list.onclick=()=>guard(()=>{if(!(Number(price.value)>0))throw Error("Enter a price first.");return send(game,"listItem",[id,ethers.parseEther(price.value)],"list item "+id,"Listed on the market.")});
@@ -240,16 +302,18 @@ async function drawItems(){
       if(same(a,data.GAME_ADDRESS)||same(a,nftAddr)||same(a,tokenAddr))throw Error("That is a game contract. The item would be lost.");
       const r=await send(items,"transferFrom",[me,a,id],"send item "+id+" to "+short(a),"Item sent.");if(r&&!data.TRANSFER_TX)save({TRANSFER_TX:r.hash})});
     c.append(sell,el("div",{className:"row"},price,list),el("div",{className:"row"},to,give));return c}));
-  $("mine").replaceChildren(...(mc.length?mc:[el("p",{className:"dim",textContent:me?"Nothing yet. Win a container to get your first items.":"Connect your wallet to see your items."})]));
+  mineCount=mc.length;$("mine").replaceChildren(...(mc.length?mc:[el("p",{className:"dim",textContent:me?"Nothing yet. Win a container to fill these shelves.":"Connect your wallet to see your items."})]));
   const sc=(await Promise.all(sale.map(async id=>{const l=await game.listings(id);if(l.seller===ethers.ZeroAddress)return null;const c=await card(id),own=same(l.seller,me);
     const b=el("button",{textContent:own?"Take it back":"Buy for "+fmt(l.price)+" SCRAP",className:own?"alt":""});
     b.onclick=()=>guard(async()=>{if(own)return send(game,"cancelListing",[id],"cancel the listing","Listing cancelled.");await need(l.price);return send(game,"buyItem",[id,l.price],"buy item "+id,"It is yours.")});
     c.append(el("span",{textContent:fmt(l.price)+" SCRAP from "+(own?"you":short(l.seller))}),b);return c}))).filter(Boolean);
-  $("market").replaceChildren(...(sc.length?sc:[el("p",{className:"dim",textContent:"Nobody is selling right now."})]))}
+  $("market").replaceChildren(...(sc.length?sc:[el("p",{className:"dim",textContent:"Nobody is selling right now. List something from your garage."})]));
+  mineList=await Promise.all(mine.map(model));saleList=await Promise.all(sale.map(model));stage?.setItems(mineList,saleList)}
 
-$("job").onclick=()=>guard(()=>send(game,"doDailyJob",[],"daily job","You earned 100 SCRAP."));
-$("start").onclick=()=>guard(()=>send(game,"startAuction",[],"start an auction","A new container is up. Bidding is open for 5 minutes."));
-$("bidForm").onsubmit=e=>{e.preventDefault();guard(async()=>{const v=ethers.parseEther($("bid").value||"0");await need(v);return send(game,"placeBid",[lotId,v],"bid "+fmt(v)+" SCRAP","You are the top bidder.")})};
+$("job").onclick=()=>guard(()=>send(game,"doDailyJob",[],"daily job","You earned 100 SCRAP.").then(r=>r&&tone("coin")));
+$("start").onclick=()=>guard(()=>(opened&&closeReveal(),send(game,"startAuction",[],"start an auction","A new container is up. Bidding is open for 5 minutes.").then(r=>r&&tone("crane"))));
+document.querySelectorAll("#quick button").forEach(b=>b.onclick=async()=>{const a=Number(b.dataset.add);let v=Number($("bid").value)||0;if(!a)v=Math.ceil(Number(ethers.formatEther(await game.minimumBid(lotId)))*100)/100;$("bid").value=Math.round((v+a)*100)/100;tone("click")});
+$("bidForm").onsubmit=e=>{e.preventDefault();guard(async()=>{const v=ethers.parseEther($("bid").value||"0");await need(v);return send(game,"placeBid",[lotId,v],"bid "+fmt(v)+" SCRAP","You are the top bidder.").then(r=>r&&tone("bid"))})};
 
 drawDetails();
 if(data.GAME_ADDRESS)openGame().catch(e=>{console.error(e);say("Could not reach Sepolia. Connect your wallet to load the game through MetaMask.","bad")});
