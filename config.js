@@ -1,11 +1,9 @@
-// After deploying, replace this file with the one the page gives you
-// ("Download config.js") and push it to GitHub.
 window.GAME_CONFIG = {
-  GAME_ADDRESS: "",
-  DEPLOY_TX: "",
-  MINT_TX: "",
-  MINT_TOKEN_ID: "",
-  TRANSFER_TX: "",
-  WALLET: "",
-  GITHUB_REPO: ""
+  "GAME_ADDRESS": "0xf6397faa90fd9E2960E6D4C64B4832c8471Fda9e",
+  "DEPLOY_TX": "0xbccafb525c40c88a21e812ce8a36105b3a4801a4404b890afa3a4e8ce0c2c894",
+  "MINT_TX": "0x5b0ce8e4d12b692df2ec5818c92b5d82503aa5f90ca8875c80149e1d042a910d",
+  "MINT_TOKEN_ID": "1",
+  "TRANSFER_TX": "",
+  "WALLET": "0xA6BEBa18f9C005F22cdE5dD5cBd5931E34F6ea70",
+  "GITHUB_REPO": "https://github.com/aashir2081/scrapyard-bids"
 };
