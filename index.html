@@ -4,69 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scrapyard Bids | Team Rustline</title>
-<style>
-:root{--panel:#20272bf2;--well:#14191b;--line:#435057;--ink:#f6f0e3;--dim:#b7c1c2;--gold:#f0b52e;--goldlow:#9a6a0c;--rust:#c9582a;--blue:#5fb2f2;--ok:#8fd48a;--cut:Impact,"Arial Narrow Bold","Arial Narrow",sans-serif}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:#1b2124;color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
-h1,h2,h3{font-family:var(--cut);font-weight:400;letter-spacing:.02em;line-height:1.1;margin:0}
-h2{font-size:28px}h3{font-size:20px;margin:22px 0 8px}
-p{margin:0 0 12px}a{color:var(--gold)}.dim{color:var(--dim)}.num{font-variant-numeric:tabular-nums}
-#stage{position:fixed;inset:0;background:linear-gradient(#1f3a4d,#c98d5c 55%,#5c4636)}#stage canvas{width:100%;height:100%;display:block}
-#top{position:fixed;left:24px;top:18px;right:448px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;pointer-events:none}#top>*{pointer-events:auto}
-h1{font-size:40px;text-shadow:0 3px 0 #0008;margin-right:auto}
-.chip{background:var(--panel);border-radius:5px;padding:8px 14px;min-height:44px;display:flex;align-items:center;font-weight:700}
-button{font:inherit;font-weight:700;color:#201503;background:var(--gold);border:0;border-radius:5px;padding:9px 16px;cursor:pointer;min-height:44px;box-shadow:0 4px 0 var(--goldlow);transition:transform .08s,box-shadow .08s}
-button:hover{filter:brightness(1.08)}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--goldlow)}
-button.alt{background:#3a464c;color:var(--ink);box-shadow:0 4px 0 #1a2023}button.alt:active{box-shadow:0 1px 0 #1a2023}
-button:disabled{opacity:.5;cursor:not-allowed;filter:none}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-input{font:inherit;color:var(--ink);background:var(--well);border:1px solid #7a898f;border-radius:5px;padding:8px 10px;min-height:44px;width:120px;min-width:0}
-#panel{position:fixed;right:24px;top:18px;bottom:18px;width:400px;background:var(--panel);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px #0008}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--well);flex:none}
-nav button{background:none;color:var(--dim);box-shadow:none;border-radius:0;font-weight:600;padding:12px 4px;border-bottom:4px solid transparent}nav button:active{transform:none;box-shadow:none}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}nav button:focus-visible{outline-offset:-4px}
-.tab{overflow-y:auto;padding:20px 20px 28px;flex:1;scrollbar-color:#5b6a70 transparent}
-#clock{background:var(--well);border-radius:6px;margin:14px 0;padding:10px 16px 12px;position:relative;overflow:hidden}
-#timer{font:60px/1.05 var(--cut);font-variant-numeric:tabular-nums;color:#ff8a4a}#timer.last{color:#ff5a45}
-#bar{height:10px;border-radius:2px;background:#333e43;overflow:hidden;margin-top:6px}#bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(120deg,#f0b52e 0 12px,#1b1b1b 12px 24px)}
-dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;margin:14px 0}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere;font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#hint{border-left:4px solid var(--gold);padding:4px 0 4px 12px;margin:18px 0 0}
-#bidForm label{width:100%;color:var(--dim)}#bidForm input{flex:1}#quick{display:flex;gap:8px;width:100%}#quick button{flex:1;padding:6px}
-.grid{display:grid;gap:14px}
-.item{background:#2c363b;border-radius:6px;padding:12px;display:grid;gap:10px;border-left:6px solid #a9b4b6}
-.item.r1{border-color:#4fa8f0}.item.r2{border-color:#ffbf33}.item.on{outline:3px solid var(--gold)}
-.item .head{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center}.item img{width:112px;height:84px;object-fit:cover;border-radius:4px;display:block}
-.item strong{display:block;font:20px/1.15 var(--cut);letter-spacing:.02em}.item .row{flex-wrap:nowrap}.item .row input{flex:1}
-table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{color:var(--dim);font-weight:400}
-#details th{width:38%}
-#reveal{position:fixed;left:24px;right:448px;bottom:104px;text-align:center;text-shadow:0 2px 6px #000}
-#reveal ul{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center}#reveal li{font:26px/1.15 var(--cut)}#reveal li span{display:block;font:600 15px "Segoe UI",system-ui,sans-serif}
-.c0{color:#dfe5e6}.c1{color:#8accff}.c2{color:#ffd05e}
-#msg{position:fixed;left:24px;bottom:24px;width:min(520px,calc(100% - 496px));background:#0f1314;border-left:6px solid var(--gold);border-radius:4px;padding:13px 16px;box-shadow:0 6px 24px #0009;overflow-wrap:anywhere;z-index:5}
-#msg.bad{border-color:#ff7a5c}#msg.good{border-color:var(--ok)}
-[hidden]{display:none!important}
-@media(max-width:1400px){#connect{order:1}#top h1{order:0}#balance,#job,#sound{order:2}#balance{margin-left:0}}
-@media(max-width:860px){
- #stage{bottom:auto;height:46vh;height:46dvh}#panel{left:0;right:0;bottom:0;top:46vh;top:46dvh;width:auto;border-radius:0}
- #top{left:12px;right:12px;top:10px;gap:8px}h1{font-size:26px}.chip,#top button{min-height:44px;padding:6px 10px;font-size:14px}
- #reveal{left:12px;right:12px;bottom:auto;top:calc(46dvh - 142px)}#reveal ul{gap:4px 14px;margin-bottom:8px}#reveal li{font-size:16px}#reveal li span{font-size:12px}
- #msg{left:12px;width:calc(100% - 24px);bottom:12px}}
-@media(prefers-reduced-motion:reduce){button{transition:none}}
-</style>
+<link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <div id="stage" aria-hidden="true"></div>
 <header id="top">
-  <h1>Scrapyard Bids</h1>
-  <span id="balance" class="chip num" hidden></span>
-  <button id="job" class="alt" hidden>Daily job: +100 SCRAP</button>
+  <h1><svg viewBox="0 0 108.0 45" role="img" aria-label="Scrapyard Bids"><g fill="none" stroke-width="3.2" stroke-miterlimit="8"><g stroke="#f1ebdc" transform="translate(0 1)"><path transform="translate(1.0 0)" d="M8.4 5V3.6L6.4 1.6H3.6L1.6 3.6V6L3.6 8H6.4L8.4 10V12.4L6.4 14.4H3.6L1.6 12.4V11"/><path transform="translate(13.0 0)" d="M8.4 5.4V3.6L6.4 1.6H3.6L1.6 3.6V12.4L3.6 14.4H6.4L8.4 12.4V10.6"/><path transform="translate(25.0 0)" d="M1.6 0V16M4 1.6H6.4L8.4 3.6V6.4L6.4 8.4H4M5.6 9.6L8.4 12.6V16"/><path transform="translate(37.0 0)" d="M1.6 16V3.6L3.6 1.6H6.4L8.4 3.6V16M4 10H6"/><path transform="translate(49.0 0)" d="M1.6 0V16M4 1.6H6.4L8.4 3.6V7L6.4 9H4"/><path transform="translate(61.0 0)" d="M1.6 0V5L5 8.8L8.4 5V0M5 8V16"/><path transform="translate(73.0 0)" d="M1.6 16V3.6L3.6 1.6H6.4L8.4 3.6V16M4 10H6"/><path transform="translate(85.0 0)" d="M1.6 0V16M4 1.6H6.4L8.4 3.6V6.4L6.4 8.4H4M5.6 9.6L8.4 12.6V16"/><path transform="translate(97.0 0)" d="M1.6 0V16M4 1.6H6.4L8.4 3.6V12.4L6.4 14.4H4"/></g>
+<path d="M66 16.5V21" stroke="#f1ebdc" stroke-width="1.4"/><path d="M43.0 26L66 21L89.0 26" stroke="#f1ebdc" stroke-width="1.1"/>
+<rect x="42.4" y="25.5" width="47.2" height="19" fill="#f3b521"/><g stroke="#171a1c" transform="translate(46.4 28.6) scale(1 .8)"><path transform="translate(0.0 0)" d="M1.6 0V16M4 1.6H6.2L8.2 3.6V6L6.2 8H4M6.2 8L8.4 10.2V12.4L6.4 14.4H4"/><path transform="translate(12.0 0)" d="M1.6 0V16"/><path transform="translate(17.2 0)" d="M1.6 0V16M4 1.6H6.4L8.4 3.6V12.4L6.4 14.4H4"/><path transform="translate(29.2 0)" d="M8.4 5V3.6L6.4 1.6H3.6L1.6 3.6V6L3.6 8H6.4L8.4 10V12.4L6.4 14.4H3.6L1.6 12.4V11"/></g></g></svg></h1>
   <button id="sound" class="alt" aria-pressed="true">Sound on</button>
   <button id="connect">Connect wallet</button>
 </header>
 <div id="reveal" hidden><ul id="loot"></ul><button id="keep">Put them in the garage</button></div>
 <main id="panel">
+  <div class="purse"><span id="balance" class="num" hidden></span><button id="job" class="alt" hidden>Daily job: +100 SCRAP</button></div>
   <nav role="tablist" aria-label="Game screens">
     <button role="tab" id="t-yard" aria-controls="yard" aria-selected="true">Auction</button>
     <button role="tab" id="t-garage" aria-controls="garage" aria-selected="false">Garage</button>
@@ -76,15 +28,16 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 10px
   <section class="tab" id="yard" role="tabpanel" aria-labelledby="t-yard">
     <div id="setup" hidden>
       <h2>The yard is not open yet</h2>
-      <p style="margin-top:12px">Captain: connect MetaMask on Sepolia, then deploy. One transaction creates the game, the SCRAP token and the item collection. Keep at least 0.02 SepoliaETH in the wallet for gas.</p>
+      <p>Captain: connect MetaMask on Sepolia, then deploy. One transaction creates the game, the SCRAP token and the item collection. Keep at least 0.02 SepoliaETH in the wallet for gas.</p>
       <button id="deploy">Deploy the game to Sepolia</button>
     </div>
     <div id="play" hidden>
+      <div class="paper" aria-hidden="true"></div>
       <h2 id="lotTitle">Loading the yard</h2>
-      <div id="clock"><div id="timer" role="timer"></div><div id="bar"><i></i></div></div>
+      <div id="clock"><span class="tl" aria-hidden="true">Time left</span><div id="timer" role="timer"></div><div id="bar"><i></i></div></div>
       <dl id="lotInfo"></dl>
-      <form class="row" id="bidForm" hidden><label for="bid">Your bid in SCRAP</label><input id="bid" type="number" step="any" min="0"><button id="bidBtn">Place bid</button>
-        <div id="quick"><button type="button" class="alt" data-add="0">Lowest</button><button type="button" class="alt" data-add="5">+5</button><button type="button" class="alt" data-add="20">+20</button></div></form>
+      <form class="row" id="bidForm" hidden><label for="bid">Your bid in SCRAP</label><input id="bid" type="number" step="any" min="0">
+        <div id="quick"><button type="button" class="alt" data-add="0">Lowest</button><button type="button" class="alt" data-add="5">+5</button><button type="button" class="alt" data-add="20">+20</button></div><button id="bidBtn">Place bid</button></form>
       <button id="start" hidden>Bring in the next container</button>
       <p id="hint" role="note"></p>
       <div id="winsSec" hidden><h3>Containers you won</h3><div id="wins" class="grid"></div></div>
@@ -94,11 +47,11 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 10px
   <section class="tab" id="marketTab" role="tabpanel" aria-labelledby="t-market" hidden><h2>Player market</h2><p class="dim">The seller gets 95%. The other 5% is burned.</p><div id="market" class="grid"></div></section>
   <section class="tab" id="info" role="tabpanel" aria-labelledby="t-info" hidden>
     <h2>How to play</h2>
-    <p style="margin-top:10px">Do the daily job to earn SCRAP. Read the clue on the container: the type sets the odds, and the weight tells you how many items are inside. The highest bid after 5 minutes wins. Open your container, then keep, sell or send what you find.</p>
+    <p class="lead">Do the daily job to earn SCRAP. Read the clue on the container: the type sets the odds, and the weight tells you how many items are inside. The highest bid after 5 minutes wins. Open your container, then keep, sell or send what you find.</p>
     <h3>Published drop odds</h3><p class="dim">Read live from the contract, so nobody can change them.</p><table id="odds"></table>
     <h3>Submission details</h3><p class="dim">Fills in as you deploy, open a container and send an item from this browser.</p>
     <table id="details"></table>
-    <div class="row" style="margin:16px 0"><button id="copy" class="alt">Copy all details</button><button id="dl" class="alt">Download config.js</button></div>
+    <div class="row"><button id="copy" class="alt">Copy all details</button><button id="dl" class="alt">Download config.js</button></div>
     <p class="dim">Team Rustline: Aashir Ahmed Khan, Adil Mansoor, Muhammad Fasih Awan. Runs on the Sepolia test network. SCRAP and items have no money value.</p>
   </section>
 </main>
@@ -319,5 +272,6 @@ drawDetails();
 if(data.GAME_ADDRESS)openGame().catch(e=>{console.error(e);say("Could not reach Sepolia. Connect your wallet to load the game through MetaMask.","bad")});
 else $("setup").hidden=false;
 </script>
+<script src="hud.js"></script>
 </body>
 </html>

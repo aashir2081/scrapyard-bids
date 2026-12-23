@@ -76,7 +76,7 @@ function container(){
 // ---------- the world
 function world(scene){
   const ground=canvasTex(1024,1024,(c,w,h)=>{c.fillStyle="#4a3d33";c.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const v=R(-22,26);c.fillStyle=`rgba(${87+v},${73+v},${61+v},.5)`;c.beginPath();c.ellipse(R(0,w),R(0,h),R(1,9),R(1,6),R(0,3),0,7);c.fill()}
-    for(let i=0;i<14;i++){c.fillStyle="rgba(24,22,22,.22)";c.beginPath();c.ellipse(R(0,w),R(0,h),R(20,80),R(14,50),R(0,3),0,7);c.fill()}});
+    c.strokeStyle="rgba(24,20,18,.13)";c.lineWidth=20;for(let i=0;i<7;i++){const y=R(0,h),k=R(-90,90);for(const o of[0,62]){c.beginPath();c.moveTo(0,y+o);c.bezierCurveTo(w*.3,y+o+k,w*.7,y+o-k,w,y+o);c.stroke()}}});
   ground.wrapS=ground.wrapT=THREE.RepeatWrapping;ground.repeat.set(9,9);
   const floor=mesh(new THREE.PlaneGeometry(220,220),mat("#ffffff",0,1,{map:ground}),0,0,0,-Q);floor.castShadow=false;scene.add(floor);
   // sky
@@ -87,7 +87,7 @@ function world(scene){
   for(const x of[-9,9]){const l=lattice(9,false);l.position.set(x,4.5,0);scene.add(l,box(1.6,.5,3.4,M.dark,x,.25,0));for(const z of[-1.3,1.3])scene.add(cyl(.34,.34,.3,M.rubber,x,.34,z,Q))}
   scene.add(box(1.5,1.3,1.5,M.red,7.2,7.9,.9),box(1.3,.7,.05,mat("#9fd0dc",.2,.1,{emissive:"#ffce7a",emissiveIntensity:.25}),7.2,8,1.68));
   // stacked containers in the distance
-  const cols=["#8c4327","#2f6f86","#5f7045","#a37a2c","#6a6f78","#7a3140"];seed=5;
+  const cols=["#5f3a2c","#35505a","#4b5340","#6b5836","#50555a","#523238"];seed=5;
   for(const[x,z,n,r]of[[-15,-13,3,.1],[-7.5,-16,2,0],[0,-17.5,3,-.05],[8,-16,2,.06],[15.5,-13,3,-.15],[-21,-4,2,1.4],[22,-5,2,1.7]])for(let i=0;i<n;i++){const c=mat(cols[Math.floor(R(0,6))],.35,.75),g=new THREE.Group();g.add(box(6.1,2.5,2.4,c,0,1.25,0));for(let k=0;k<15;k++)g.add(box(.14,2.2,.1,c,-2.8+k*.4,1.25,1.22));g.position.set(x+R(-.4,.4),i*2.52,z);g.rotation.y=r+R(-.05,.05);scene.add(g)}
   // scrap heaps
   const geos=[new THREE.BoxGeometry(1,.5,.7),new THREE.CylinderGeometry(.3,.3,1.1,12),new THREE.TorusGeometry(.42,.16,10,20),new THREE.BoxGeometry(1.6,.08,1.1),new THREE.CylinderGeometry(.09,.09,2.2,8)],ms=[mat("#ffffff",.6,.6),mat("#ffffff",.6,.6),M.rubber,mat("#ffffff",.6,.6),M.steel],heaps=[[-12.5,-4.5,2.9],[12.8,-5.5,3.2],[-7,-9.5,2.4],[6.5,-10,2.5],[-13.5,4,1.9],[13.5,4.5,1.7]];
@@ -121,7 +121,7 @@ export function create(host,{onPick,reduced}){
   // small studio used for reflections and thumbnails
   const env=new THREE.Scene();env.background=new THREE.Color("#3a4348");for(const[c,i,x,y,z,s]of[["#ffd9a8",9,5,4,3,3],["#9cc7e0",5,-5,3,2,3],["#ffffff",7,0,7,0,4],["#ff9a4d",3,0,1,-6,4]]){const m=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i)}));m.position.set(x,y,z);env.add(m)}
   const pm=new THREE.PMREMGenerator(renderer),envTex=pm.fromScene(env,.04).texture;
-  const scene=new THREE.Scene();scene.environment=envTex;scene.fog=new THREE.Fog("#a8744c",24,100);
+  const scene=new THREE.Scene();scene.environment=envTex;scene.fog=new THREE.Fog("#a8744c",19,80);
   for(const m of Object.values(M))m.envMapIntensity=.9;
   scene.add(new THREE.HemisphereLight("#b9d4dd","#5c402c",.5));
   const sun=new THREE.DirectionalLight("#ffc98c",3.2);sun.position.set(9,13,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;const sc=sun.shadow.camera;sc.left=-17;sc.right=17;sc.top=16;sc.bottom=-12;sc.far=50;scene.add(sun,sun.target);
@@ -134,6 +134,9 @@ export function create(host,{onPick,reduced}){
   const face=new THREE.Mesh(new THREE.PlaneGeometry(1.24,.62),new THREE.MeshBasicMaterial({map:scaleT}));face.position.set(0,4.2,.24);const head=group(box(1.45,.82,.44,M.yellow,0,4.2,0),face,tor(.16,.05,M.steel,0,4.72,0));load.add(head);
   for(const x of[-2.9,2.9])for(const z of[-1.1,1.1]){const a=new THREE.Vector3(0,3.8,0),b=new THREE.Vector3(x,2.5,z),c=cyl(.025,.025,a.distanceTo(b),M.dark,0,0,0,0,0,0,6);c.position.copy(a).lerp(b,.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());load.add(c)}
   function scaleText(t){const c=scaleC.getContext("2d");c.fillStyle="#120f0c";c.fillRect(0,0,256,128);c.fillStyle="#ff6a2a";c.font='bold 74px "Courier New",monospace';c.textAlign="center";c.textBaseline="middle";c.fillText(t,128,68);scaleT.needsUpdate=true}scaleText("--");
+  // look: a soft contact shadow and a warm key light keep the container the brightest thing in the yard
+  const blob=new THREE.Mesh(new THREE.PlaneGeometry(9,5),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,color:"#000",alphaMap:canvasTex(128,128,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,4,w/2,w/2,w/2);g.addColorStop(0,"#fff");g.addColorStop(1,"#000");c.fillStyle=g;c.fillRect(0,0,w,w)})}));blob.rotation.x=-Q;blob.position.y=.15;scene.add(blob);
+  const key1=new THREE.SpotLight("#ffd9ab",260,30,.34,.7,2);key1.position.set(3,9,13);key1.target.position.set(0,2,0);scene.add(key1,key1.target);
   // dust
   const dn=260,dp=new Float32Array(dn*3);for(let i=0;i<dn;i++){dp[i*3]=R(-14,14);dp[i*3+1]=R(.2,8);dp[i*3+2]=R(-8,9)}const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(dp,3)),new THREE.PointsMaterial({color:"#ffdca6",size:.045,transparent:true,opacity:.55,depthWrite:false}));scene.add(dust);
 
@@ -154,7 +157,7 @@ export function create(host,{onPick,reduced}){
     const ph=reduced?0:t;target();if(!reduced){tp.x+=mx*1.1;tp.y-=my*.5}const k=snap||reduced?1:1-Math.exp(-dt*3.2);if(cam.position.distanceTo(tp)>30){cam.position.copy(tp);look.copy(tl)}cam.position.lerp(tp,k);look.lerp(tl,k);cam.lookAt(look);snap=false;
     drop=Math.max(0,drop-dt*(1.2+drop*1.1));hover=lerp(hover,sold||loot.length||!hasLot?.12:1.1,1-Math.exp(-dt*2));load.position.y=hover+drop+(sold?0:Math.sin(ph*1.1)*.05);
     const sway=sold||loot.length?0:Math.sin(ph*.8)*.012*(1+drop);load.rotation.z=sway;load.rotation.y=sold||loot.length?0:Math.sin(ph*.35)*.05;
-    const top=8.4,bot=load.position.y+4.85;cable.visible=top>bot;cable.scale.y=Math.max(.01,top-bot);cable.position.y=(top+bot)/2;head.visible=load.position.y<3.7&&!loot.length;
+    const top=8.4,bot=load.position.y+4.85;cable.visible=top>bot;cable.scale.y=Math.max(.01,top-bot);cable.position.y=(top+bot)/2;blob.material.opacity=.62*clamp(1-load.position.y/5,0,1);head.visible=load.position.y<3.7&&!loot.length;
     open=clamp(open+(opening?dt/1.1:-dt*2),0,1);const e=ease(open);box3.doors[0].rotation.y=e*2.1;box3.doors[1].rotation.y=-e*2.1;box3.glow.intensity=e*70;
     loot.forEach((o,i)=>{o.userData.t+=dt;const p=ease((o.userData.t-1-i*.55)/1.1),n=loot.length;o.visible=p>0;o.position.set(lerp(1.5,5.2+(i-(n-1)/2)*1.05,p),lerp(.6,1.35,p)+Math.sin(p*Math.PI)*.9+Math.sin(ph*1.6+i)*.04*p,lerp(0,1.7-(i-(n-1)/2)*1.25,p));o.rotation.y=.7+Math.sin(ph*.7+i)*.55;o.scale.setScalar(lerp(.2,.95,p))});
     fire.intensity=13+(reduced?0:Math.sin(t*17)*2+Math.sin(t*7.3)*2);flames.forEach((f,i)=>f.scale.set(1,1+(reduced?0:Math.sin(t*11+i*2)*.22),1));
